@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Border Control Vocabulary Builder</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+            color: #1f2937;
+        }
+        .gap {
+            display: inline-block;
+            min-width: 100px;
+            height: 28px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            line-height: 28px;
+            font-weight: 600;
+            color: #3b82f6;
+            padding: 0 8px;
+            margin: 0 4px;
+            transition: all 0.2s ease-in-out;
+            border: 1px solid transparent;
+        }
+        .gap:hover {
+            background-color: #d1d5db;
+        }
+        .gap.correct {
+            background-color: #d1fae5;
+            color: #059669;
+            border-color: #059669;
+            cursor: default;
+        }
+        .gap.incorrect {
+            background-color: #fee2e2;
+            color: #ef4444;
+            border-color: #ef4444;
+            cursor: pointer;
+        }
+        .gap.filled {
+            background-color: #bfdbfe;
+            color: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+        .word-chip {
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.3s;
+        }
+        .word-chip:hover {
+            transform: scale(1.05);
+        }
+        .word-chip.used {
+            opacity: 0.5;
+            text-decoration: line-through;
+            cursor: default;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden">
+        
+        <!-- Header -->
+        <header class="bg-blue-600 p-6 text-white text-center">
+            <h1 class="text-3xl font-bold">Vocabulary Builder: Border Control</h1>
+            <p class="mt-2 text-blue-200">Fill in the gaps with the key words from the word bank.</p>
+        </header>
+
+        <div class="p-6 space-y-8">
+
+            <!-- Word Bank -->
+            <div id="word-bank" class="bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-inner">
+                <h2 class="text-lg font-semibold mb-3 text-gray-700">Word Bank</h2>
+                <div id="word-chips-container" class="flex flex-wrap gap-2">
+                    <!-- Chips will be inserted here by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Dialogue -->
+            <div id="dialogue-container" class="space-y-4">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">The Dialogue</h2>
+                <!-- Dialogue lines will be inserted here by JavaScript -->
+            </div>
+
+            <!-- Controls and Feedback -->
+            <div class="pt-4 border-t border-gray-200 flex flex-col sm:flex-row gap-4">
+                <button id="check-btn" class="flex-1 px-6 py-3 bg-green-500 text-white font-bold rounded-lg hover:bg-green-600 transition shadow-md">
+                    Check Answers
+                </button>
+                <button id="solution-btn" class="flex-1 px-6 py-3 bg-red-500 text-white font-bold rounded-lg hover:bg-red-600 transition shadow-md">
+                    Show Solutions
+                </button>
+                <button id="reset-btn" class="flex-1 px-6 py-3 bg-gray-500 text-white font-bold rounded-lg hover:bg-gray-600 transition shadow-md">
+                    Reset
+                </button>
+            </div>
+
+            <div id="feedback" class="mt-4 p-4 rounded-lg text-center font-semibold hidden"></div>
+
+        </div>
+    </div>
+
+    <script>
+        const dialogueData = [
+            { line: "Officer: Good morning, Sir. May I see your [BLANK:passport], please?", answer: "passport" },
+            { line: "Traveller: Here it is.", answer: null },
+            { line: "Officer: What is the [BLANK:purpose] of your visit?", answer: "purpose" },
+            { line: "Traveller: I’m here for a [BLANK:business trip].", answer: "business trip" },
+            { line: "Officer: I see. How long will you be staying?", answer: null },
+            { line: "Traveller: Just one week.", answer: null },
+            { line: "Officer: Do you have a [BLANK:return ticket]?", answer: "return ticket" },
+            { line: "Traveller: Yes, here is my [BLANK:booking confirmation].", answer: "booking confirmation" },
+            { line: "Officer: Thank you. Are you [BLANK:travelling alone]?", answer: "travelling alone" },
+            { line: "Traveller: Yes, just me.", answer: null },
+            { line: "Officer: Where will you be staying?", answer: null },
+            { line: "Traveller: At the Riverside Hotel in the [BLANK:city centre].", answer: "city centre" },
+            { line: "Officer: Thank you. Do you have enough [BLANK:funds] to cover your stay?", answer: "funds" },
+            { line: "Traveller: Yes, I’ve got my credit card and some cash.", answer: null },
+            { line: "Officer: Could I see a recent [BLANK:bank statement], if possible?", answer: "bank statement" },
+            { line: "Traveller: Sure, here it is.", answer: null },
+            { line: "Officer: Thank you. Have you been to this country before?", answer: null },
+            { line: "Traveller: Yes, I was here about three years ago.", answer: null },
+            { line: "Officer: Alright. Do you have any family or contacts here?", answer: null },
+            { line: "Traveller: Just some business colleagues.", answer: null },
+            { line: "Officer: Understood. And you will be working during your stay, correct?", answer: null },
+            { line: "Traveller: Yes, I have a few meetings lined up.", answer: null },
+            { line: "Officer: Alright, everything seems to be [BLANK:in order]. Welcome, and enjoy your stay!", answer: "in order" }
+        ];
+
+        const wordBank = [
+            "passport", "purpose", "business trip", "return ticket", "booking confirmation", 
+            "travelling alone", "city centre", "funds", "bank statement", "in order"
+        ];
+        
+        let gameState = {
+            currentAnswers: {},
+            usedWords: new Set()
+        };
+
+        const dialogueContainer = document.getElementById('dialogue-container');
+        const wordChipsContainer = document.getElementById('word-chips-container');
+        const feedbackElement = document.getElementById('feedback');
+        const checkBtn = document.getElementById('check-btn');
+        const solutionBtn = document.getElementById('solution-btn');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Utility to shuffle an array
+        const shuffleArray = (array) => {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        };
+
+        function renderDialogue() {
+            dialogueContainer.innerHTML = ''; // Clear existing content
+            let gapIndex = 0;
+
+            dialogueData.forEach((item, index) => {
+                const p = document.createElement('p');
+                p.className = 'text-base leading-relaxed';
+
+                if (item.answer) {
+                    const parts = item.line.split(/\[BLANK:.*?\]/);
+                    
+                    // Start with the first part of the text
+                    p.appendChild(document.createTextNode(parts[0]));
+                    
+                    // The core word to be replaced (the answer) is extracted from the line property
+                    // Since we already store the answer in the item.answer, we don't need complex regex parsing here, but we will ensure the gap is created correctly.
+                    
+                    const gapSpan = document.createElement('span');
+                    gapSpan.className = 'gap filled';
+                    gapSpan.id = `gap-${gapIndex}`;
+                    gapSpan.dataset.gapIndex = gapIndex;
+                    gapSpan.textContent = gameState.currentAnswers[gapIndex] || '...';
+                    gapSpan.classList.remove('filled');
+                    if (gameState.currentAnswers[gapIndex]) {
+                        gapSpan.classList.add('filled');
+                    } else {
+                        gapSpan.classList.remove('filled');
+                    }
+                    gapSpan.addEventListener('click', () => handleGapClick(gapIndex));
+                    
+                    p.appendChild(gapSpan);
+                    p.appendChild(document.createTextNode(parts[1]));
+                    
+                    gapIndex++;
+                } else {
+                    p.textContent = item.line;
+                }
+
+                dialogueContainer.appendChild(p);
+            });
+        }
+
+        function renderWordBank(shuffledWords) {
+            wordChipsContainer.innerHTML = '';
+            shuffledWords.forEach(word => {
+                const chip = document.createElement('span');
+                chip.className = 'word-chip inline-block bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-3 py-1 rounded-full hover:bg-blue-200 transition';
+                chip.textContent = word;
+                chip.dataset.word = word;
+                chip.addEventListener('click', () => handleWordClick(word));
+
+                if (gameState.usedWords.has(word)) {
+                    chip.classList.add('used');
+                } else {
+                    chip.classList.remove('used');
+                }
+                wordChipsContainer.appendChild(chip);
+            });
+        }
+        
+        // Find the first unfilled gap index
+        const findNextGapIndex = () => {
+            for (let i = 0; i < wordBank.length; i++) {
+                if (!gameState.currentAnswers.hasOwnProperty(i)) {
+                    return i;
+                }
+            }
+            return -1; // All gaps filled
+        };
+
+        function handleWordClick(word) {
+            if (gameState.usedWords.has(word)) return;
+            
+            const nextGapIndex = findNextGapIndex();
+            
+            if (nextGapIndex !== -1) {
+                // Remove word from previously filled gap (if any)
+                const oldWord = gameState.currentAnswers[nextGapIndex];
+                if (oldWord) {
+                    gameState.usedWords.delete(oldWord);
+                }
+
+                // Place new word
+                gameState.currentAnswers[nextGapIndex] = word;
+                gameState.usedWords.add(word);
+                
+                // Re-render
+                renderDialogue();
+                renderWordBank(shuffledWords);
+                clearFeedback();
+            } else {
+                // If all filled, clicking a word should replace the last one filled
+                feedbackElement.className = 'mt-4 p-4 rounded-lg text-center font-semibold bg-yellow-100 text-yellow-800 block';
+                feedbackElement.textContent = "All gaps are filled. To change an answer, click the gap you want to replace first.";
+                setTimeout(clearFeedback, 3000);
+            }
+        }
+
+        function handleGapClick(gapIndex) {
+            const currentWord = gameState.currentAnswers[gapIndex];
+            
+            if (currentWord) {
+                // Remove word from gap and return it to the bank
+                delete gameState.currentAnswers[gapIndex];
+                gameState.usedWords.delete(currentWord);
+                
+                // Re-render
+                renderDialogue();
+                renderWordBank(shuffledWords);
+                clearFeedback();
+            }
+        }
+
+        function checkAnswers() {
+            let correctCount = 0;
+            const totalGaps = wordBank.length;
+
+            dialogueData.filter(item => item.answer).forEach((item, index) => {
+                const gapSpan = document.getElementById(`gap-${index}`);
+                const userAnswer = gameState.currentAnswers[index];
+                
+                // Clear previous state classes
+                gapSpan.classList.remove('correct', 'incorrect');
+
+                if (userAnswer === item.answer) {
+                    gapSpan.classList.add('correct');
+                    correctCount++;
+                } else if (userAnswer) {
+                    gapSpan.classList.add('incorrect');
+                }
+            });
+
+            feedbackElement.classList.remove('hidden');
+            if (correctCount === totalGaps) {
+                feedbackElement.className = 'mt-4 p-4 rounded-lg text-center font-semibold bg-green-100 text-green-800 block';
+                feedbackElement.textContent = `Excellent! You got all ${totalGaps} answers correct!`;
+            } else {
+                feedbackElement.className = 'mt-4 p-4 rounded-lg text-center font-semibold bg-yellow-100 text-yellow-800 block';
+                feedbackElement.textContent = `You got ${correctCount} out of ${totalGaps} correct. Review the highlighted gaps!`;
+            }
+        }
+
+        function showSolutions() {
+            dialogueData.filter(item => item.answer).forEach((item, index) => {
+                const gapSpan = document.getElementById(`gap-${index}`);
+                
+                // Fill the gap with the correct answer
+                gapSpan.textContent = item.answer;
+                gapSpan.classList.add('correct');
+                gapSpan.classList.remove('incorrect', 'filled');
+                
+                // Update internal state to reflect the solution
+                gameState.currentAnswers[index] = item.answer;
+                gameState.usedWords.add(item.answer);
+            });
+
+            // Update word bank chips (they should all be marked as used/disabled)
+            renderWordBank(shuffledWords);
+
+            feedbackElement.className = 'mt-4 p-4 rounded-lg text-center font-semibold bg-red-100 text-red-800 block';
+            feedbackElement.textContent = "Solutions shown. Click 'Reset' to try again!";
+        }
+
+        function resetGame() {
+            gameState.currentAnswers = {};
+            gameState.usedWords = new Set();
+            shuffledWords = shuffleArray([...wordBank]);
+            renderDialogue();
+            renderWordBank(shuffledWords);
+            clearFeedback();
+        }
+
+        function clearFeedback() {
+            feedbackElement.classList.add('hidden');
+            feedbackElement.textContent = '';
+        }
+
+        // Initialize game
+        let shuffledWords = shuffleArray([...wordBank]);
+        window.onload = () => {
+            renderDialogue();
+            renderWordBank(shuffledWords);
+            checkBtn.addEventListener('click', checkAnswers);
+            solutionBtn.addEventListener('click', showSolutions);
+            resetBtn.addEventListener('click', resetGame);
+        };
+    </script>
+</body>
+</html>
